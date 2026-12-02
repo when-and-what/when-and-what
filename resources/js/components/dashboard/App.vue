@@ -287,6 +287,7 @@ export default {
         axios.get('/api/range/all-day-notes/' + this.date).then((r) => { this.allDayNote = r.data[this.date] ?? null; });
         axios.get('/api/dashboard/checkins/' + this.date).then(this.accountResponse);
         axios.get('/api/dashboard/pending_checkins/' + this.date).then(this.accountResponse);
+        axios.get('/api/dashboard/events/'+this.date).then(this.accountResponse);
     },
 };
 </script>
