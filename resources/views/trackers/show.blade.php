@@ -10,33 +10,25 @@
 @section('content')
 <div class="col-12">
 
-    <div class="page-header">
+    <div class="location-show-header">
         <a href="{{ route('trackers.index') }}" class="page-back-link mb-2">
             <i class="fa-solid fa-arrow-left"></i> Trackers
         </a>
-        <div class="location-show-title-row mb-0">
+        <div class="location-show-title-row">
             <div class="location-show-title-group">
                 @if($tracker->icon)
-                    <div class="location-show-categories">{{ $tracker->icon }}</div>
+                    <span class="location-show-categories">{{ $tracker->icon }}</span>
                 @endif
                 <h1 class="location-show-name">{{ $tracker->name }}</h1>
             </div>
             <div class="location-show-actions">
                 <a href="{{ route('trackers.edit', $tracker) }}" class="btn-location-action btn-location-secondary">
-                    <i class="fa-solid fa-pencil"></i> Edit
+                    <i class="fa-solid fa-pen"></i> Edit
                 </a>
-                <form action="{{ route('trackers.destroy', $tracker) }}" method="POST" class="d-inline">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn-location-action btn-location-ghost"
-                            onclick="return confirm('Delete this tracker and all its events?')">
-                        <i class="fa-solid fa-trash"></i> Delete
-                    </button>
-                </form>
             </div>
         </div>
 
-        <div class="d-flex justify-content-between">
+        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
             <div class="location-show-meta">
                 <span class="location-show-stat">
                     <i class="fa-solid fa-hashtag"></i> {{ $tracker->code }}
@@ -45,35 +37,35 @@
                 <span class="location-show-stat">
                     {{ $tracker->unit->type()->emoji() }} {{ $tracker->unit->plural() }}
                 </span>
-                @if(1 == 2 && $tracker->color)
-                    <span class="location-show-stat-sep">·</span>
-                    <span class="location-show-stat">
-                        <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ $tracker->color }};border:1px solid var(--ww-border);"></span>
-                        {{ $tracker->color }}
-                    </span>
-                @endif
             </div>
 
             <form action="{{ route('trackers.events.store', $tracker) }}" method="POST"
-                class="d-flex mt-1 gap-2 justify-content-end">
+                  class="d-flex gap-2 align-items-center flex-wrap">
                 @csrf
                 <input type="number" name="event_value" step="any"
-                    class="form-control @error('event_value') is-invalid @enderror"
-                    placeholder="{{ $tracker->unit->symbol() ?: $tracker->unit->plural() }}"
-                    value="{{ old('event_value') }}"
-                    style="width:120px;"
-                    required>
+                       class="field-input{{ $errors->has('event_value') ? ' is-invalid' : '' }}"
+                       placeholder="{{ $tracker->unit->symbol() ?: $tracker->unit->plural() }}"
+                       value="{{ old('event_value') }}"
+                       style="width: 120px;"
+                       required>
 
                 <input type="datetime-local" name="event_time"
-                    class="form-control @error('event_time') is-invalid @enderror"
-                    value="{{ old('event_time', now()->tz(auth()->user()->timezone)->format('Y-m-d\TH:i')) }}"
-                    required>
+                       class="field-input{{ $errors->has('event_time') ? ' is-invalid' : '' }}"
+                       value="{{ old('event_time', now()->tz(auth()->user()->timezone)->format('Y-m-d\TH:i')) }}"
+                       style="width: auto;"
+                       required>
 
                 <button type="submit" class="btn-sm-action">
                     <i class="fa-solid fa-plus"></i> Log
                 </button>
             </form>
         </div>
+
+        @if($errors->hasAny(['event_value', 'event_time']))
+            <div class="text-danger small mt-2 text-end">
+                {{ $errors->first('event_value') ?: $errors->first('event_time') }}
+            </div>
+        @endif
     </div>
 
     <div class="location-checkins-card">
