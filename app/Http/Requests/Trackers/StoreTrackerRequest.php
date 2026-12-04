@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Trackers;
 
+use App\Enums\TrackerDisplay;
 use App\Enums\TrackerUnit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
@@ -34,6 +35,7 @@ class StoreTrackerRequest extends FormRequest
             'unit' => ['required', Rule::enum(TrackerUnit::class)],
             'color' => ['nullable'],
             'icon' => ['nullable'],
+            'dashboard_display' => ['required', Rule::enum(TrackerDisplay::class)],
         ];
     }
 }

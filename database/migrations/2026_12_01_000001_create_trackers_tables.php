@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('unit', 10)->nullable()->default(null);
             $table->string('icon', 100)->nullable()->default(null);
             $table->string('color', 7)->default('#000000');
+            $table->string('dashboard_display', 10)->default('timeline');
             $table->timestamps();
             $table->softDeletes();
 

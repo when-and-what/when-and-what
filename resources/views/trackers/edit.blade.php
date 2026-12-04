@@ -85,6 +85,17 @@
                 </div>
             </div>
 
+            <div class="field-group mt-3 mb-0">
+                <label class="field-label" for="dashboard_display">Dashboard</label>
+                <select class="field-input{{ $errors->has('dashboard_display') ? ' is-invalid' : '' }}"
+                        id="dashboard_display" name="dashboard_display">
+                    @foreach(\App\Enums\TrackerDisplay::cases() as $display)
+                        <option value="{{ $display->value }}" @selected(old('dashboard_display', $tracker?->dashboard_display?->value ?? 'timeline') === $display->value)>{{ $display->label() }}</option>
+                    @endforeach
+                </select>
+                @error('dashboard_display')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
             @if($tracker)
             <div class="mt-4 pt-3" style="border-top: 1px solid var(--ww-border);">
                 <a href="#"
