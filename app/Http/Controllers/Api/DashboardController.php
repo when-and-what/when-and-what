@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\TrackerDisplay;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\DashboardResponse;
 use App\Models\Account;
@@ -238,40 +239,59 @@ class DashboardController extends Controller
         return $response;
     }
 
-    public function events(Request $request, $date)
+    public function events(Request $request, $date): DashboardResponse
     {
         $start = new Carbon($date.' 00:00:00', $request->user()->timezone);
         $start->setTimezone('UTC');
-        $end = $start->copy()->addDay(1);
+        $end = $start->copy()->addDay();
+
+        $inDay = function (HasMany|Builder $query) use ($start, $end) {
+            $query->where('event_time', '>=', $start)
+                ->where('event_time', '<', $end);
+        };
 
         $trackers = Tracker::whereBelongsTo($request->user())
-            ->with('events', function (HasMany $query) use ($start, $end) {
-                $query->where('event_time', '>=', $start)
-                    ->where('event_time', '<=', $end);
-            })
-            ->whereHas('events', function (Builder $query) use ($start, $end) {
-                $query->where('event_time', '>=', $start)
-                    ->where('event_time', '<=', $end);
-            })
+            ->where('dashboard_display', '!=', TrackerDisplay::HIDDEN)
+            ->with('events', $inDay)
+            ->whereHas('events', $inDay)
             ->get();
 
         $response = new DashboardResponse('events');
         foreach ($trackers as $tracker) {
-            foreach ($tracker->events as $event) {
-                if (! $event->all_day) {
-                    $response->addEvent(
-                        id: $event->id,
-                        date: $event->event_time,
-                        title: $tracker->name,
-                        details: [
-                            'icon' => $tracker->icon,
-                            'subTitle' => $event->event_value.' '.$tracker->unit->plural(),
-                        ],
-                    );
-                }
-            }
+            match ($tracker->dashboard_display) {
+                TrackerDisplay::TOTAL => $response->addItem(
+                    $tracker->name,
+                    $tracker->formatValue((float) $tracker->events->sum('event_value')),
+                    $tracker->displayIcon(),
+                ),
+                TrackerDisplay::AVERAGE => $response->addItem(
+                    $tracker->name,
+                    $tracker->formatValue((float) $tracker->events->avg('event_value')),
+                    $tracker->displayIcon(),
+                ),
+                default => $this->addTimelineEvents($response, $tracker),
+            };
         }
 
         return $response;
+    }
+
+    private function addTimelineEvents(DashboardResponse $response, Tracker $tracker): void
+    {
+        foreach ($tracker->events as $event) {
+            if ($event->all_day) {
+                continue;
+            }
+            $response->addEvent(
+                id: $event->id,
+                date: $event->event_time,
+                title: $tracker->name,
+                details: [
+                    'icon' => $tracker->displayIcon(),
+                    'subTitle' => $tracker->formatValue((float) $event->event_value),
+                    'titleLink' => route('trackers.show', $tracker),
+                ],
+            );
+        }
     }
 }
