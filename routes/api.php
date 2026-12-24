@@ -33,6 +33,7 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
     Route::get('dashboard/checkins/{date}', [DashboardController::class, 'checkins']);
     Route::get('dashboard/pending_checkins/{date}', [DashboardController::class, 'pendingCheckins']);
     Route::get('dashboard/notes/{date}', [DashboardController::class, 'notes']);
+    Route::get('dashboard/events/{date}', [DashboardController::class, 'events']);
     Route::get('/dashboard/{account}/{date}', [DashboardController::class, 'day']);
 
     Route::get('range/checkins/{start}/{end}', [DashboardController::class, 'checkinsRange']);
