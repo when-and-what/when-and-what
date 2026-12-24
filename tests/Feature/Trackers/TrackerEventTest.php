@@ -106,3 +106,18 @@ test('deleting a tracker keeps its events and frees its code', function () {
 
     expect(Tracker::whereBelongsTo($this->user)->sole()->code)->toBe('steps');
 });
+
+test('the tracker page shows event times in the user timezone', function () {
+    // 01:30 UTC on the 2nd is 8:30 PM on the 1st in New York.
+    Event::factory()->create([
+        'tracker_id' => $this->tracker->id,
+        'event_time' => '2026-12-02 01:30:00',
+    ]);
+
+    $this->actingAs($this->user)
+        ->get(route('trackers.show', $this->tracker))
+        ->assertOk()
+        ->assertSee('Dec 1, 2026')
+        ->assertSee('8:30 PM')
+        ->assertDontSee('Dec 2, 2026');
+});

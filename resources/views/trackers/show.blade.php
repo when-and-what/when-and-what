@@ -106,9 +106,9 @@
                             </button>
                         </form>
                         <span class="checkin-row-time">
-                            {{ $event->event_time->format('M j, Y') }}<br>
+                            {{ $event->event_time->tz(auth()->user()->timezone)->format('M j, Y') }}<br>
                             @unless($event->all_day)
-                                {{ $event->event_time->format('g:i A') }}
+                                {{ $event->event_time->tz(auth()->user()->timezone)->format('g:i A') }}
                             @endunless
                         </span>
                     </div>
