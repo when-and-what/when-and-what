@@ -10,11 +10,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Tracker extends Model
 {
     /** @use HasFactory<TrackerFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $casts = [
         'unit' => TrackerUnit::class,
@@ -33,6 +35,16 @@ class Tracker extends Model
         'icon',
         'dashboard_display',
     ];
+
+    protected static function booted(): void
+    {
+        // The unique index on user_id + code includes deleted rows, so free the code for reuse.
+        static::softDeleted(function (Tracker $tracker) {
+            $suffix = '-deleted-'.$tracker->id;
+            $tracker->code = Str::substr($tracker->code, 0, 255 - strlen($suffix)).$suffix;
+            $tracker->saveQuietly();
+        });
+    }
 
     public function user(): BelongsTo
     {
